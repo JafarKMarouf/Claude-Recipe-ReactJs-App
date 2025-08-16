@@ -1,23 +1,24 @@
-html, body {
+body {
     margin: 0;
+    font-family: Inter, sans-serif;
+    background-color: #FAFAF8;
 }
 
 header{
-    background-color: #f55a5a;
     display: flex;
     justify-content: center;
-    color: white;
-    height: 55px;
+    height: 80px;
     align-items: center;
+    gap: 11px;
 }
 header > img{
-    width: 34px;
-    background-color: #f55a5a;
+    max-width: 120px;
     border-radius: 100%;
-    margin-right: 8px;
+    color: #FFFFFF;
 }
 header > h1{
-    font-size: 1rem;
-    font-family: Inter;
+    font-size: 1.3rem;
     font-weight: 500;
 }
+
+

@@ -1,8 +1,12 @@
+import ChefLogo from '../../assets/chef-logo.png';
+
 export default function Header() {
     return (
-        <header>
-            <img src='../../global.png' alt="Global image" />
-            <h1>my travel journarl.</h1>
+        <header className='shadow'>
+            <img
+                className='shadow'
+                src={ChefLogo} alt="Chef Logo"/>
+            <h1>Chef Claude</h1>
         </header>
-    );
+    )
 }
