@@ -1,50 +1,64 @@
-import Header from "./components/Header.jsx";
-import Main from "./components/Main.jsx";
+import avatar from '../assets/profile.jpeg';
+import emptyStar from '../assets/star-of-favorites-outline.png';
+import filledStar from '../assets/star.png';
 import {useState} from "react";
 
 export function App() {
-    const [isLightOn, setIsLightOn] = useState(true);
+    const [contact, setContact] = useState({
+        firstName: "Joe",
+        lastName: "Doe",
+        email: "joe.doe@example.com",
+        phone: '+1 (212) 555-212',
+        isFavorite: false,
+    });
 
-    function handleLightBulb() {
-        setIsLightOn(!isLightOn);
-    }
+    const toggleFavorite = () => setContact((prevContact) => {
+        if (!prevContact || typeof prevContact !== 'object') {
+            return {isFavorite: true}; // or your default state
+        }
 
-    // function handleClicked() {
-    //     console.log('clicked')
-    // }
-    //
-    // function onMouseHovered() {
-    //     console.log('It was Mouse Hovefalsered')
-    // }
+        return {
+            ...prevContact,
+            isFavorite: !prevContact.isFavorite,
+        }
+    })
 
     return (<>
-        <Header/>
-        <Main/>
-        {/*<main*/}
-        {/*    className='container-fluid min-vh-100 d-flex flex-column justify-content-center align-items-center'>*/}
-        {/*    <div className='text-center'>*/}
-        {/*    <div className='mb-4 p-3 rounded-circle bg-light shadow-lg mx-auto'*/}
-        {/*         style={{ width: '250px', height: '250px' }}>*/}
-        {/*        <img*/}
-        {/*            className='img-fluid w-100 h-100 object-fit-contain border-0'*/}
-        {/*            src={isLightOn ? LightBulb : DarkBulb}*/}
-        {/*            alt={isLightOn ? 'Light is on' : 'Light is off'}*/}
-        {/*            style={{*/}
-        {/*                transition: 'all 0.3s ease-in-out',*/}
-        {/*                filter: isLightOn ? 'brightness(1.2) drop-shadow(0 0 20px rgba(255, 193, 7, 0.6))' : 'brightness(0.8)'*/}
-        {/*            }}*/}
-        {/*        />*/}
-        {/*    </div>*/}
-        {/*    <Button*/}
-        {/*        className={`btn fs-5 px-5 py-3 rounded-pill shadow ${*/}
-        {/*            isLightOn ? 'btn-outline-warning' : 'btn-warning'*/}
-        {/*        }`}*/}
-        {/*        content={isLightOn ? 'Turn OFF' : 'Turn ON'}*/}
-        {/*        onClick={handleLightBulb}*/}
-        {/*    />*/}
-        {/*    </div>*/}
-        {/*</main>*/}
+        <div className="col-md-6 col-lg-4 mb-4">
+            <article className='card shadow border-0'>
+                <img className='card-img-top border-0'
+                     src={avatar}
+                     alt='avatar'
+                     style={{objectFit: 'cover'}}
+                />
 
+                <div className='card-body text-center p-4'>
+                    <div className="mb-3">
+                        <button className='btn border-0 rounded-circle p-2'
+                                style={{width: '40px', height: '40px'}}
+                                onClick={toggleFavorite}
+                                aria-label={contact.isFavorite ? 'Add to Favorite' : 'Remove from Favorite'}
+                                aria-pressed={contact.isFavorite}
+                        >
+                            <img src={contact.isFavorite ? filledStar : emptyStar}
+                                 className='w-100'
+                                 alt={contact.isFavorite ? 'Filled Star ' : 'Empty Star'}/>
+                        </button>
+                    </div>
+
+                    <h1 className="h5 mb-3 fw-bold text-dark">{contact.firstName} {contact.lastName}</h1>
+
+                    <p className="text-muted mb-2">
+                        <i className="bi bi-telephone me-2"></i>
+                        {contact.phone}
+                    </p>
+
+                    <p className="text-muted mb-4">
+                        <i className="bi bi-envelope me-2"></i>
+                        {contact.email}
+                    </p>
+                </div>
+            </article>
+        </div>
     </>)
 }
-
