@@ -1,64 +1,105 @@
-import avatar from '../assets/profile.jpeg';
-import emptyStar from '../assets/star-of-favorites-outline.png';
-import filledStar from '../assets/star.png';
+import Header from "./components/Header.jsx";
+import Main from "./components/Main.jsx";
 import {useState} from "react";
+import padsData from "./components/padsData"
+import Pad from "./components/Pad.jsx";
 
 export function App() {
-    const [contact, setContact] = useState({
-        firstName: "Joe",
-        lastName: "Doe",
-        email: "joe.doe@example.com",
-        phone: '+1 (212) 555-212',
-        isFavorite: false,
-    });
+    const [isDarkMode, setDarkMode] = useState(false);
+    const [pads, setPads] = useState(padsData)
 
-    const toggleFavorite = () => setContact((prevContact) => {
-        if (!prevContact || typeof prevContact !== 'object') {
-            return {isFavorite: true}; // or your default state
-        }
+    const toggleDarkMode = () => {
+        setDarkMode(prevDarkMode => !prevDarkMode);
+    }
 
-        return {
-            ...prevContact,
-            isFavorite: !prevContact.isFavorite,
-        }
+    function togleAllPadsOff() {
+        setPads(prevState => (
+            prevState.map(item => ({
+                ...item,
+                on: false
+            }))
+        ))
+    }
+
+    function togleAllPadsOn() {
+        setPads(prevState => (
+            prevState.map(item => ({
+                ...item,
+                on: true
+            }))
+        ))
+    }
+
+    function toggleOn(id) {
+        setPads(prevPads => {
+            return prevPads.map(item => {
+                return item.id === id ? {...item, on: !item.on} : item
+            })
+        })
+    }
+
+    const padElements = pads.map(pad => {
+        return (
+            <Pad key={pad.id}
+                 id={pad.id}
+                 color={pad.color}
+                 opacity={pad.on}
+                 toggle={toggleOn}
+            />
+        );
     })
 
-    return (<>
-        <div className="col-md-6 col-lg-4 mb-4">
-            <article className='card shadow border-0'>
-                <img className='card-img-top border-0'
-                     src={avatar}
-                     alt='avatar'
-                     style={{objectFit: 'cover'}}
-                />
+    return (
+        <div style={{
+            backgroundColor: isDarkMode ? "#1a1a1a" : "#f8f9fa",
+            color: isDarkMode ? "#e9ecef" : "#212529",
+            minHeight: "100vh",
+            transition: "all 0.3s ease"
+        }}>
+            <div className="d-flex justify-content-end p-2">
+                <button
+                    className={`btn rounded-circle p-2 shadow-sm ${
+                        isDarkMode
+                            ? "btn-outline-warning"
+                            : "btn-outline-primary"
+                    }`}
+                    id="themeToggle"
+                    type="button"
+                    onClick={toggleDarkMode}
+                    style={{
+                        width: "50px",
+                        height: "50px",
+                        backgroundColor: isDarkMode ? "#2d3748" : "#ffffff",
+                        borderColor: isDarkMode ? "#fbbf24" : "#0d6efd",
+                        color: isDarkMode ? "#fbbf24" : "#0d6efd",
+                        transition: "all 0.3s ease",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center"
+                    }}
+                >
+                    {
+                        !isDarkMode ?
+                            <i className="bi bi-sun-fill sun-icon"></i>
+                            :
+                            <i className="bi bi-moon-stars-fill"></i>
+                    }
+                </button>
+            </div>
+            {padElements}
 
-                <div className='card-body text-center p-4'>
-                    <div className="mb-3">
-                        <button className='btn border-0 rounded-circle p-2'
-                                style={{width: '40px', height: '40px'}}
-                                onClick={toggleFavorite}
-                                aria-label={contact.isFavorite ? 'Add to Favorite' : 'Remove from Favorite'}
-                                aria-pressed={contact.isFavorite}
-                        >
-                            <img src={contact.isFavorite ? filledStar : emptyStar}
-                                 className='w-100'
-                                 alt={contact.isFavorite ? 'Filled Star ' : 'Empty Star'}/>
-                        </button>
-                    </div>
+            <button className='btn btn-danger'
+                    onClick={togleAllPadsOff}
+            >
+                Turn All Off
+            </button>
+            <button className='btn btn-success'
+                    onClick={togleAllPadsOn}
+            >
+                Turn All On
+            </button>
 
-                    <h1 className="h5 mb-3 fw-bold text-dark">{contact.firstName} {contact.lastName}</h1>
-
-                    <p className="text-muted mb-2">
-                        <i className="bi bi-telephone me-2"></i>
-                        {contact.phone}
-                    </p>
-
-                    <p className="text-muted mb-4">
-                        <i className="bi bi-envelope me-2"></i>
-                        {contact.email}
-                    </p>
-                </div>
-            </article>
-        </div>
-    </>)
+            {/*<Header/>*/}
+            {/*<Main/>*/}
+        </div>)
 }
