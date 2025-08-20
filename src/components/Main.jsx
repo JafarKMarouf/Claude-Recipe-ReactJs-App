@@ -2,12 +2,13 @@ import Button from "./Button.jsx";
 import ClaudeRecipe from "./ClaudeRecipe.jsx";
 import {useState} from "react";
 import IngredientList from "./IngredientList.jsx";
+import {getRecipeFromMistral} from '../ai.js';
 
 export default function Main(props) {
-    const [ingredients, setIngredients] = useState(['All-purpose flour or bread flour', 'Active' + ' dry yeast or instant yeast', 'Olive oil', 'Salt']);
-    const [recipeShown, setRecipeShown] = useState(false);
-
-
+    const [ingredients, setIngredients] = useState([]);
+    const [recipe, setRecipe] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    // 'All-purpose flour or bread flour', 'Active' + ' dry yeast or instant yeast', 'Olive oil', 'Salt'
     const addIngredient = (formData) => {
         const newIngredient = formData.get("ingredient")
         if (!newIngredient?.trim()) {
@@ -16,8 +17,11 @@ export default function Main(props) {
         setIngredients(prevState => [...prevState, newIngredient])
     }
 
-    const showRecipe = () => {
-        return setRecipeShown(prevShown => !prevShown)
+    const getRecipe = async () => {
+        setIsLoading(true);
+        const recipeMarkDown = await getRecipeFromMistral(ingredients);
+        setIsLoading(false);
+        return setRecipe(recipeMarkDown)
     }
 
     return (<main className='container pt-5'>
@@ -44,10 +48,25 @@ export default function Main(props) {
         {ingredients.length > 0 &&
             <IngredientList
                 ingredients={ingredients}
-                showRecipe={showRecipe}
+                showRecipe={getRecipe}
                 isDarkMode={props.isDarkMode}
             />}
+        {
+            isLoading &&
+            <div className="my-4">
+                <div className="progress">
+                    <div
+                        className={`progress-bar progress-bar-striped progress-bar-animated ${props.isDarkMode ? 'bg-warning' : 'bg-success'}`}
+                        role="progressbar"
+                        style={{width: '100%'}}
+                    ></div>
+                </div>
+                <p className="text-center mt-2">Creating your personalized recipe...</p>
+            </div>
 
-        {recipeShown && <ClaudeRecipe isDarkMode={props.isDarkMode}/>}
+        }
+        {recipe && <ClaudeRecipe
+            recipe={recipe}
+            isDarkMode={props.isDarkMode}/>}
     </main>)
 }
